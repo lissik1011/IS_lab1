@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
+    <f:metadata>
+        <f:viewParam name="id" value="#{editorView.id}"/>
+        <f:viewAction action="#{editorView.load}" onPostback="false"/>
+    </f:metadata>
+    <h:head>
+        <title>ИС — Лабораторная работа 1</title>
+        <h:outputStylesheet library="css" name="style.css"/>
+    </h:head>
+    <h:body styleClass="page-delete">
+        <header class="header">
+            <div class="left_header">
+                <h2>Лабораторная работа №1</h2>
+                <nav aria-label="Основное меню">
+                    <h:link outcome="index" value="Существа"/>
+                    <h:link outcome="edit" value="Создать"/>
+                    <h:link outcome="references" value="Города и кольца"/>
+                    <h:link outcome="special" value="Операции"/>
+                </nav>
+            </div>
+            <div class="right_header">
+                Львова Елизавета Юрьевна
+                <br/>
+                Вариант 66664531
+                <h:form>
+                    <h:commandButton value="Выйти" action="#{loginView.logout}" styleClass="secondary"/>
+                </h:form>
+            </div>
+        </header>
+        <main class="panel">
+            <h:messages styleClass="errors"/>
+            <h2>Удаление</h2>
+            <p>Удалить существо #{editorView.item.name} (ID #{editorView.id})?</p>
+            <p>
+                Будут удалены координаты, город и кольцо существа, а также другие существа, связанные с ними.
+            </p>
+            <div class="actions">
+                <h:form>
+                    <h:commandButton
+                        value="Подтвердить удаление"
+                        action="#{editorView.remove}"
+                        styleClass="danger"/>
+                </h:form>
+                <h:link outcome="index" value="Отмена" styleClass="button secondary"/>
+            </div>
+        </main>
+    </h:body>
+</html>

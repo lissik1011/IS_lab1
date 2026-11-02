@@ -1,0 +1,7 @@
+.local/
+.gradle/
+build/
+data/*.jar
+*.log
+RUN.md
+LOCAL_HELIOS_START.md

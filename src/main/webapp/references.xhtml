@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
+    <h:head>
+        <title>ИС — Лабораторная работа 1</title>
+        <h:outputStylesheet library="css" name="style.css"/>
+    </h:head>
+    <h:body styleClass="page-references">
+        <header class="header">
+            <div class="left_header">
+                <h2>Лабораторная работа №1</h2>
+                <nav aria-label="Основное меню">
+                    <h:link outcome="index" value="Существа"/>
+                    <h:link outcome="edit" value="Создать"/>
+                    <h:link outcome="references" value="Города и кольца" styleClass="active"/>
+                    <h:link outcome="special" value="Операции"/>
+                </nav>
+            </div>
+            <div class="right_header">
+                Львова Елизавета Юрьевна
+                <br/>
+                Вариант 66664531
+                <h:form>
+                    <h:commandButton value="Выйти" action="#{loginView.logout}" styleClass="secondary"/>
+                </h:form>
+            </div>
+        </header>
+        <main class="panel">
+            <h:messages styleClass="errors"/>
+            <div class="cards">
+                <section class="card">
+                    <h2>Новый город</h2>
+                    <h:form styleClass="form-grid">
+                        <label>
+                            Название
+                            <h:inputText
+                                value="#{editorView.city.name}"
+                                label="Название"
+                                required="true"
+                                requiredMessage="Название: заполните поле"
+                                converterMessage="Название: введено неверное значение"
+                                validatorMessage="Название: проверьте допустимое значение"/>
+                        </label>
+                        <label>
+                            Площадь
+                            <h:inputText
+                                value="#{editorView.area}"
+                                label="Площадь"
+                                required="true"
+                                requiredMessage="Площадь: заполните поле"
+                                converterMessage="Площадь: введите целое число допустимого размера"
+                                validatorMessage="Площадь: проверьте допустимое значение"/>
+                        </label>
+                        <label>
+                            Население
+                            <h:inputText
+                                value="#{editorView.population}"
+                                label="Население"
+                                required="true"
+                                requiredMessage="Население: заполните поле"
+                                converterMessage="Население: введите целое число допустимого размера"
+                                validatorMessage="Население: проверьте допустимое значение"/>
+                        </label>
+                        <label>
+                            Плотность
+                            <h:inputText
+                                value="#{editorView.city.populationDensity}"
+                                label="Плотность"
+                                required="true"
+                                requiredMessage="Плотность: заполните поле"
+                                converterMessage="Плотность: введите число, для дробной части используйте точку"
+                                validatorMessage="Плотность: проверьте допустимое значение"/>
+                        </label>
+                        <label>
+                            Основан (например 2026-11-02T12:00+03:00[Europe/Moscow])
+                            <h:inputText
+                                value="#{editorView.establishmentDate}"
+                                label="Дата основания"
+                                requiredMessage="Дата основания: заполните поле"
+                                converterMessage="Дата основания: введено неверное значение"
+                                validatorMessage="Дата основания: проверьте допустимое значение"/>
+                        </label>
+                        <label>
+                            Правитель
+                            <h:selectOneMenu
+                                value="#{editorView.city.governor}"
+                                label="Правитель"
+                                requiredMessage="Правитель: заполните поле"
+                                converterMessage="Правитель: введено неверное значение"
+                                validatorMessage="Правитель: проверьте допустимое значение">
+                                <f:selectItem itemLabel="Не указан" noSelectionOption="true"/>
+                                <f:selectItems value="#{editorView.types}"/>
+                            </h:selectOneMenu>
+                        </label>
+                        <label class="checkbox">
+                            Столица
+                            <h:selectBooleanCheckbox value="#{editorView.city.capital}"/>
+                        </label>
+                        <div class="actions">
+                            <h:commandButton
+                                styleClass="query"
+                                value="Добавить город"
+                                action="#{editorView.addCity}"/>
+                        </div>
+                    </h:form>
+                </section>
+                <section class="card">
+                    <h2>Новое кольцо</h2>
+                    <h:form styleClass="form-grid">
+                        <label>
+                            Название
+                            <h:inputText
+                                value="#{editorView.ring.name}"
+                                label="Название"
+                                required="true"
+                                requiredMessage="Название: заполните поле"
+                                converterMessage="Название: введено неверное значение"
+                                validatorMessage="Название: проверьте допустимое значение"/>
+                        </label>
+                        <label>
+                            Вес
+                            <h:inputText
+                                value="#{editorView.ring.weight}"
+                                label="Вес"
+                                required="false"
+                                requiredMessage="Вес: заполните поле"
+                                converterMessage="Вес: введите целое число допустимого размера"
+                                validatorMessage="Вес: проверьте допустимое значение"/>
+                        </label>
+                        <div class="actions">
+                            <h:commandButton
+                                styleClass="query"
+                                value="Добавить кольцо"
+                                action="#{editorView.addRing}"/>
+                        </div>
+                    </h:form>
+                </section>
+            </div>
+        </main>
+    </h:body>
+</html>

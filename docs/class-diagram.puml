@@ -1,0 +1,118 @@
+@startuml
+title BookCreature — диаграмма классов
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+
+package "ru.itmo.bookcreature.domain" {
+  class BookCreature <<JPA Entity>> {
+    - id: Integer
+    - name: String
+    - coordinates: Coordinates
+    - creationDate: LocalDateTime
+    - age: Long
+    - creatureType: BookCreatureType
+    - creatureLocation: MagicCity
+    - attackLevel: int
+    - defenseLevel: Double
+    - ring: Ring
+    + validate(): void
+  }
+
+  class Coordinates <<JPA Entity>> {
+    - id: Long
+    - x: Integer
+    - y: int
+  }
+
+  class MagicCity <<JPA Entity>> {
+    - id: Long
+    - name: String
+    - area: int
+    - population: long
+    - establishmentDate: ZonedDateTime
+    - governor: BookCreatureType
+    - capital: boolean
+    - populationDensity: Double
+  }
+
+  class Ring <<JPA Entity>> {
+    - id: Long
+    - name: String
+    - weight: Integer
+  }
+
+  enum BookCreatureType {
+    HOBBIT
+    ELF
+    HUMAN
+    GOLLUM
+  }
+
+  class ZonedDateTimeConverter <<JPA Converter>>
+}
+
+package "ru.itmo.bookcreature.repository" {
+  class BookCreatureRepository <<CDI>> {
+    + find(id: int): BookCreature
+    + filtered(page: int, field: String, value: String, sort: String, desc: boolean): List<BookCreature>
+    + filteredCount(field: String, value: String): long
+  }
+}
+
+package "ru.itmo.bookcreature.service" {
+  class BookCreatureService <<CDI>> {
+    + save(item: BookCreature, cityId: Long, ringId: Long, coordinateId: Long): void
+    + delete(id: int): void
+    + minimumType(): BookCreature
+    + countAttackGreater(value: int): long
+    + lighterRings(value: int): List<BookCreature>
+    + takeHobbitRings(): List<BookCreature>
+    + destroyElfCities(): List<BookCreature>
+  }
+}
+
+package "ru.itmo.bookcreature.web" {
+  class CreatureView <<JSF ViewScoped>>
+  class EditorView <<JSF ViewScoped>>
+  class OperationsView <<JSF ViewScoped>>
+  class ViewExceptionHandlerFactory <<JSF>>
+}
+
+package "ru.itmo.bookcreature.security" {
+  class LoginView <<JSF RequestScoped>> {
+    + login(): String
+    + register(): String
+    + logout(): String
+  }
+  class Accounts <<CDI>> {
+    + register(name: String, password: String): boolean
+    + authenticate(name: String, password: String): boolean
+  }
+  class LoginFilter <<Servlet Filter>>
+}
+
+BookCreature "0..*" --> "1" Coordinates : coordinates
+BookCreature "0..*" --> "1" MagicCity : creatureLocation
+BookCreature "0..*" --> "1" Ring : ring
+BookCreature "0..*" --> "1" BookCreatureType : creatureType
+MagicCity "0..*" --> "0..1" BookCreatureType : governor
+MagicCity ..> ZonedDateTimeConverter : establishmentDate
+
+BookCreatureService ..> BookCreatureRepository : uses
+BookCreatureService ..> BookCreature : manages
+BookCreatureService ..> Coordinates : reuses
+BookCreatureRepository ..> BookCreature : queries
+CreatureView ..> BookCreatureService
+EditorView ..> BookCreatureService
+OperationsView ..> BookCreatureService
+LoginView ..> Accounts
+
+note bottom of BookCreature
+  ID существа задаёт PostgreSQL (integer identity).
+  Город, кольцо и координаты обязательны.
+end note
+@enduml

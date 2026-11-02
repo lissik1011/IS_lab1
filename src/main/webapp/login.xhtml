@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html">
+    <h:head>
+        <title>Вход — Книга существ</title>
+        <h:outputStylesheet library="css" name="style.css"/>
+    </h:head>
+    <h:body>
+        <main class="panel login-panel">
+            <h2>Книга существ</h2>
+            <p class="muted">Вход и регистрация</p>
+            <h:messages styleClass="errors"/>
+            <h:form styleClass="login-form">
+                <label>
+                    Логин
+                    <h:inputText
+                        value="#{loginView.username}"
+                        label="Логин"
+                        required="true"
+                        requiredMessage="Введите логин"/>
+                </label>
+                <label>
+                    Пароль
+                    <h:inputSecret
+                        value="#{loginView.password}"
+                        label="Пароль"
+                        required="true"
+                        requiredMessage="Введите пароль"/>
+                </label>
+                <div class="actions">
+                    <h:commandButton value="Войти" action="#{loginView.login}"/>
+                    <h:commandButton
+                        value="Зарегистрироваться"
+                        action="#{loginView.register}"
+                        styleClass="secondary"/>
+                </div>
+            </h:form>
+            <p class="hint">Логин: латинские буквы, цифры и подчёркивание. Пароль: не менее 8 символов.</p>
+        </main>
+    </h:body>
+</html>

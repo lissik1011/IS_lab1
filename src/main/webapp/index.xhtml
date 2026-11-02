@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
+    <h:head>
+        <title>ИС — Лабораторная работа 1</title>
+        <h:outputStylesheet library="css" name="style.css"/>
+    </h:head>
+    <h:body styleClass="page-index">
+        <header class="header">
+            <div class="left_header">
+                <h2>Лабораторная работа №1</h2>
+                <nav aria-label="Основное меню">
+                    <h:link outcome="index" value="Существа" styleClass="active"/>
+                    <h:link outcome="edit" value="Создать"/>
+                    <h:link outcome="references" value="Города и кольца"/>
+                    <h:link outcome="special" value="Операции"/>
+                </nav>
+            </div>
+            <div class="right_header">
+                Львова Елизавета Юрьевна
+                <br/>
+                Вариант 66664531
+                <h:form>
+                    <h:commandButton value="Выйти" action="#{loginView.logout}" styleClass="secondary"/>
+                </h:form>
+            </div>
+        </header>
+        <main class="panel">
+            <h:panelGroup rendered="#{param.expired eq '1'}" layout="block" styleClass="errors" role="status">
+                Страница устарела после перезапуска сервера или завершения сеанса. Список загружен заново. Несохранённые данные формы нужно ввести повторно.
+            </h:panelGroup>
+            <h:messages styleClass="errors"/>
+            <section>
+                <h2>Найти по ID</h2>
+                <h:form styleClass="search-row">
+                    <h:inputText
+                        value="#{creatureView.id}"
+                        label="ID существа"
+                        requiredMessage="ID существа: заполните поле"
+                        converterMessage="ID существа: введите целое число допустимого размера"
+                        validatorMessage="ID существа: проверьте допустимое значение"/>
+                    <h:commandButton value="Найти" action="#{creatureView.lookup}" styleClass="query"/>
+                    <h:outputText value="#{creatureView.message}"/>
+                </h:form>
+            </section>
+            <h:form styleClass="toolbar filters">
+                <label>
+                    Сортировать по
+                    <h:selectOneMenu value="#{creatureView.sort}" label="Сортировка">
+                        <f:selectItem itemValue="id" itemLabel="ID"/>
+                        <f:selectItem itemValue="name" itemLabel="Имя"/>
+                        <f:selectItem itemValue="x" itemLabel="X"/>
+                        <f:selectItem itemValue="y" itemLabel="Y"/>
+                        <f:selectItem itemValue="created" itemLabel="Создан"/>
+                        <f:selectItem itemValue="age" itemLabel="Возраст"/>
+                        <f:selectItem itemValue="type" itemLabel="Тип"/>
+                        <f:selectItem itemValue="city" itemLabel="Город"/>
+                        <f:selectItem itemValue="attack" itemLabel="Атака"/>
+                        <f:selectItem itemValue="defense" itemLabel="Защита"/>
+                        <f:selectItem itemValue="ring" itemLabel="Кольцо"/>
+                        <f:selectItem itemValue="weight" itemLabel="Вес кольца"/>
+                    </h:selectOneMenu>
+                </label>
+                <label>
+                    Столбец
+                    <h:selectOneMenu
+                        value="#{creatureView.field}"
+                        label="Поле фильтра"
+                        requiredMessage="Поле фильтра: заполните поле"
+                        converterMessage="Поле фильтра: введено неверное значение"
+                        validatorMessage="Поле фильтра: проверьте допустимое значение">
+                        <f:selectItem itemValue="name" itemLabel="Имя существа"/>
+                        <f:selectItem itemValue="city" itemLabel="Название города"/>
+                        <f:selectItem itemValue="ring" itemLabel="Название кольца"/>
+                    </h:selectOneMenu>
+                </label>
+                <label>
+                    Точное совпадение (пусто — все)
+                    <h:inputText
+                        value="#{creatureView.filter}"
+                        label="Фильтр"
+                        requiredMessage="Фильтр: заполните поле"
+                        converterMessage="Фильтр: введено неверное значение"
+                        validatorMessage="Фильтр: проверьте допустимое значение"/>
+                </label>
+                <label class="checkbox">
+                    По убыванию
+                    <h:selectBooleanCheckbox value="#{creatureView.descending}"/>
+                </label>
+                <h:commandButton value="Применить" action="#{creatureView.apply}" styleClass="query"/>
+            </h:form>
+            <section>
+                <div class="section-heading">
+                    <h2>Объекты (страница #{creatureView.page + 1})</h2>
+                    <h:form styleClass="actions">
+                        <h:commandButton
+                            value="Предыдущая"
+                            action="#{creatureView.previous}"
+                            styleClass="secondary"/>
+                        <h:commandButton
+                            value="Следующая"
+                            action="#{creatureView.next}"
+                            styleClass="secondary"/>
+                    </h:form>
+                </div>
+                <h:panelGroup id="results" layout="block" styleClass="table-wrap">
+                    <h:dataTable value="#{creatureView.items}" var="b">
+                        <h:column>
+                            <f:facet name="header">ID</f:facet>
+                            #{b.id}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Имя</f:facet>
+                            #{b.name}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">X</f:facet>
+                            #{b.x}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Y</f:facet>
+                            #{b.y}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Создан</f:facet>
+                            #{b.creationDateFormatted}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Возраст</f:facet>
+                            #{b.age}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Тип</f:facet>
+                            #{b.creatureType}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Город</f:facet>
+                            #{b.locationName}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Атака</f:facet>
+                            #{b.attackLevel}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Защита</f:facet>
+                            #{b.defenseLevel}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Кольцо</f:facet>
+                            #{b.ringName}
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Действие</f:facet>
+                            <span class="creature-actions">
+                                <h:link outcome="edit" value="Изменить">
+                                    <f:param name="id" value="#{b.id}"/>
+                                </h:link>
+                                <h:link outcome="delete" value="Удалить">
+                                    <f:param name="id" value="#{b.id}"/>
+                                </h:link>
+                            </span>
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Подробнее</f:facet>
+                            <h:link outcome="details" value="Все сведения">
+                                <f:param name="id" value="#{b.id}"/>
+                            </h:link>
+                        </h:column>
+                    </h:dataTable>
+                    <h:panelGroup
+                        rendered="#{empty creatureView.items}"
+                        layout="block"
+                        styleClass="empty-state">
+                        Нет записей. Создайте существо или измените фильтр.
+                    </h:panelGroup>
+                </h:panelGroup>
+            </section>
+            <p>Всего записей: #{creatureView.total}.</p>
+        </main>
+        <h:form id="poll" styleClass="refresh-bar">
+            <h:commandButton
+                id="refresh"
+                value="Обновить таблицу"
+                action="#{creatureView.refresh}"
+                styleClass="query">
+                <f:ajax execute="@this" render=":results"/>
+            </h:commandButton>
+        </h:form>
+        <script>
+            window.setInterval(function(){if(!document.hidden){document.getElementById('poll:refresh').click();}},3000);
+        </script>
+    </h:body>
+</html>

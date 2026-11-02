@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
+    <h:head>
+        <title>ИС — Лабораторная работа 1</title>
+        <h:outputStylesheet library="css" name="style.css"/>
+    </h:head>
+    <h:body styleClass="page-special">
+        <header class="header">
+            <div class="left_header">
+                <h2>Лабораторная работа №1</h2>
+                <nav aria-label="Основное меню">
+                    <h:link outcome="index" value="Существа"/>
+                    <h:link outcome="edit" value="Создать"/>
+                    <h:link outcome="references" value="Города и кольца"/>
+                    <h:link outcome="special" value="Операции" styleClass="active"/>
+                </nav>
+            </div>
+            <div class="right_header">
+                Львова Елизавета Юрьевна
+                <br/>
+                Вариант 66664531
+                <h:form>
+                    <h:commandButton value="Выйти" action="#{loginView.logout}" styleClass="secondary"/>
+                </h:form>
+            </div>
+        </header>
+        <main class="panel">
+            <h:messages styleClass="errors"/>
+            <h2>Специальные операции</h2>
+            <section class="card">
+                <div class="operations-row">
+                    <h:form styleClass="toolbar">
+                        <label>
+                            Порог атаки / вес кольца
+                            <h:inputText
+                                value="#{operationsView.threshold}"
+                                label="Порог"
+                                requiredMessage="Порог: заполните поле"
+                                converterMessage="Порог: введите целое число допустимого размера"
+                                validatorMessage="Порог: проверьте допустимое значение"/>
+                        </label>
+                        <h:commandButton
+                            value="Атака выше порога"
+                            action="#{operationsView.count}"
+                            styleClass="secondary"/>
+                        <h:commandButton
+                            value="Кольца легче порога"
+                            action="#{operationsView.lighter}"
+                            styleClass="secondary"/>
+                    </h:form>
+                    <h:form styleClass="minimum-form">
+                        <h:commandButton
+                            value="Минимальный тип"
+                            action="#{operationsView.minimum}"
+                            styleClass="secondary"/>
+                    </h:form>
+                </div>
+            </section>
+            <section class="card">
+                <h:form styleClass="toolbar">
+                    <h:commandButton
+                        value="Забрать кольца у хоббитов"
+                        action="#{operationsView.takeRings}"
+                        onclick="return confirm('Удалить всех хоббитов? Кольца остальных существ сохранятся.');"
+                        styleClass="danger"/>
+                    <h:commandButton
+                        value="Уничтожить города эльфов"
+                        action="#{operationsView.destroy}"
+                        onclick="return confirm('Удалить города с правителем ELF вместе со всеми жителями?');"
+                        styleClass="danger"/>
+                </h:form>
+            </section>
+            <p class="result">#{operationsView.result}</p>
+            <div class="table-wrap">
+                <h:dataTable value="#{operationsView.items}" var="b">
+                    <h:column>
+                        <f:facet name="header">ID</f:facet>
+                        #{b.id}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Имя</f:facet>
+                        #{b.name}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Тип</f:facet>
+                        #{b.creatureType}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Действие</f:facet>
+                        <h:link outcome="edit" value="Открыть" rendered="#{not operationsView.deleted}">
+                            <f:param name="id" value="#{b.id}"/>
+                        </h:link>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Атака</f:facet>
+                        #{b.attackLevel}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Кольцо</f:facet>
+                        #{b.ringName}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Место проживания</f:facet>
+                        #{b.locationName}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Подробнее</f:facet>
+                        <h:link
+                            outcome="details"
+                            value="Все сведения"
+                            rendered="#{not operationsView.deleted}">
+                            <f:param name="id" value="#{b.id}"/>
+                        </h:link>
+                    </h:column>
+                </h:dataTable>
+            </div>
+            <h:panelGroup
+                rendered="#{empty operationsView.items and not empty operationsView.result}"
+                layout="block"
+                styleClass="empty-state">
+                Нет объектов для отображения.
+            </h:panelGroup>
+        </main>
+    </h:body>
+</html>

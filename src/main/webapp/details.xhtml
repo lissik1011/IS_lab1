@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
+    <f:metadata>
+        <f:viewParam name="id" value="#{editorView.id}"/>
+        <f:viewAction action="#{editorView.load}" onPostback="false"/>
+    </f:metadata>
+    <h:head>
+        <title>ИС — Лабораторная работа 1</title>
+        <h:outputStylesheet library="css" name="style.css"/>
+    </h:head>
+    <h:body styleClass="page-details">
+        <header class="header">
+            <div class="left_header">
+                <h2>Лабораторная работа №1</h2>
+                <nav aria-label="Основное меню">
+                    <h:link outcome="index" value="Существа"/>
+                    <h:link outcome="edit" value="Создать"/>
+                    <h:link outcome="references" value="Города и кольца"/>
+                    <h:link outcome="special" value="Операции"/>
+                </nav>
+            </div>
+            <div class="right_header">
+                Львова Елизавета Юрьевна
+                <br/>
+                Вариант 66664531
+                <h:form>
+                    <h:commandButton value="Выйти" action="#{loginView.logout}" styleClass="secondary"/>
+                </h:form>
+            </div>
+        </header>
+        <main class="panel">
+            <h:messages styleClass="errors"/>
+            <h2>Информация об объекте</h2>
+            <section class="card">
+                <h2>Существо</h2>
+                <dl>
+                    <dt>ID</dt>
+                    <dd>#{editorView.item.id}</dd>
+                    <dt>Имя</dt>
+                    <dd>#{editorView.item.name}</dd>
+                    <dt>X</dt>
+                    <dd>#{editorView.item.x}</dd>
+                    <dt>Y</dt>
+                    <dd>#{editorView.item.y}</dd>
+                    <dt>Создан</dt>
+                    <dd>#{editorView.item.creationDateFormatted}</dd>
+                    <dt>Возраст</dt>
+                    <dd>#{editorView.item.age}</dd>
+                    <dt>Тип</dt>
+                    <dd>#{editorView.item.creatureType}</dd>
+                    <dt>Атака</dt>
+                    <dd>#{editorView.item.attackLevel}</dd>
+                    <dt>Защита</dt>
+                    <dd>#{editorView.item.defenseLevel}</dd>
+                </dl>
+            </section>
+            <section class="card">
+                <h2>Город</h2>
+                <dl>
+                    <dt>Город</dt>
+                    <dd>#{editorView.item.locationName}</dd>
+                    <dt>Площадь</dt>
+                    <dd>
+                        #{empty editorView.item.creatureLocation ? 'Не применимо' : editorView.item.creatureLocation.area}
+                    </dd>
+                    <dt>Население</dt>
+                    <dd>
+                        #{empty editorView.item.creatureLocation ? 'Не применимо' : editorView.item.creatureLocation.population}
+                    </dd>
+                    <dt>Основан</dt>
+                    <dd>
+                        #{empty editorView.item.creatureLocation ? 'Не применимо' : editorView.item.creatureLocation.establishmentDate}
+                    </dd>
+                    <dt>Правитель</dt>
+                    <dd>
+                        #{empty editorView.item.creatureLocation ? 'Не применимо' : editorView.item.creatureLocation.governor}
+                    </dd>
+                    <dt>Столица</dt>
+                    <dd>
+                        #{empty editorView.item.creatureLocation ? 'Не применимо' : editorView.item.creatureLocation.capital}
+                    </dd>
+                    <dt>Плотность</dt>
+                    <dd>
+                        #{empty editorView.item.creatureLocation ? 'Не применимо' : editorView.item.creatureLocation.populationDensity}
+                    </dd>
+                </dl>
+            </section>
+            <section class="card">
+                <h2>Кольцо</h2>
+                <dl>
+                    <dt>Кольцо</dt>
+                    <dd>#{editorView.item.ringName}</dd>
+                    <dt>Вес кольца</dt>
+                    <dd>#{editorView.item.ringWeight}</dd>
+                </dl>
+            </section>
+            <h:link outcome="edit" value="Изменить" styleClass="button secondary">
+                <f:param name="id" value="#{editorView.id}"/>
+            </h:link>
+        </main>
+    </h:body>
+</html>

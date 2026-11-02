@@ -1,0 +1,35 @@
+@startuml
+title BookCreature — диаграмма пакетов
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+package "ru.itmo.bookcreature" {
+  package web {}
+  package security {}
+  package service {}
+  package repository {}
+  package domain {}
+}
+
+package "JSF-страницы (*.xhtml)" as Pages {}
+package "PostgreSQL (studs / s466560)" as DB {}
+
+Pages ..> web : EL / действия
+Pages ..> security : вход и выход
+web ..> service : CDI
+web ..> domain : данные форм
+security ..> DB : JPA
+service ..> repository : CDI
+service ..> domain : бизнес-правила
+service ..> DB : SQL-функции / JPA
+repository ..> domain : JPA-сущности
+repository ..> DB : запросы JPA
+domain ..> DB : ORM-отображение
+
+note bottom of DB
+  Локальный WildFly обращается к БД
+  через SSH-туннель к Helios.
+end note
+@enduml

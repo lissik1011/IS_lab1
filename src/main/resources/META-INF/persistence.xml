@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.1">
+  <persistence-unit name="bookCreaturePU" transaction-type="JTA">
+    <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
+    <jta-data-source>java:jboss/datasources/BookCreatureDS</jta-data-source>
+    <class>ru.itmo.bookcreature.domain.BookCreature</class>
+    <class>ru.itmo.bookcreature.domain.MagicCity</class>
+    <class>ru.itmo.bookcreature.domain.Ring</class>
+    <properties>
+      <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+      <property name="jboss.as.jpa.providerModule" value="org.eclipse.persistence"/>
+      <property name="eclipselink.target-server" value="JBoss"/>
+      <property name="eclipselink.cache.shared.default" value="false"/>
+      <property name="eclipselink.logging.level" value="INFO"/>
+    </properties>
+  </persistence-unit>
+</persistence>
