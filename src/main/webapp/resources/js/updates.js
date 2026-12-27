@@ -4,15 +4,6 @@ function refreshCreatures() {
     document.getElementById("updates:refresh").click();
 }
 
-function startPolling() {
-    window.setInterval(() => {
-        if (!document.hidden && !refreshPending) {
-            refreshPending = true;
-            refreshCreatures();
-        }
-    }, 1500);
-}
-
 function refreshEvent(event) {
     if (event.status === "begin") {
         refreshPending = true;

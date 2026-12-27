@@ -30,6 +30,7 @@ if [[ "${1:-}" == "--helios" ]]; then
 
     cp helios/jboss-web.xml build/war/WEB-INF/
     cp helios/polling/live-updates.xhtml build/war/WEB-INF/
+    cp helios/polling/polling.js build/war/resources/js/
     sed '/<param-name>jakarta[.]faces[.]ENABLE_WEBSOCKET_ENDPOINT<\/param-name>/{n;s/>true</>false</;}' \
         src/main/webapp/WEB-INF/web.xml > build/war/WEB-INF/web.xml
     rm build/war/WEB-INF/classes/ru/itmo/bookcreature/web/CreatureNotifications.class
