@@ -21,3 +21,18 @@ cp -a src/main/resources/. build/war/WEB-INF/classes/
 jar --create --file build/libs/book-creature.war -C build/war .
 
 echo "Готово: build/libs/book-creature.war"
+
+if [[ "${1:-}" == "--helios" ]]; then
+    mkdir -p build/war/helios-libs helios/direct_acc helios/tunnel_acc
+    cp data/eclipselink-4.0.2.jar data/postgresql-42.7.7.jar build/war/helios-libs/
+    jar --create --file helios/tunnel_acc/book-creature.war -C build/war .
+    echo "Готово: helios/tunnel_acc/book-creature.war"
+
+    cp helios/jboss-web.xml build/war/WEB-INF/
+    cp helios/polling/live-updates.xhtml build/war/WEB-INF/
+    sed '/<param-name>jakarta[.]faces[.]ENABLE_WEBSOCKET_ENDPOINT<\/param-name>/{n;s/>true</>false</;}' \
+        src/main/webapp/WEB-INF/web.xml > build/war/WEB-INF/web.xml
+    rm build/war/WEB-INF/classes/ru/itmo/bookcreature/web/CreatureNotifications.class
+    jar --create --file helios/direct_acc/book-creature.war -C build/war .
+    echo "Готово: helios/direct_acc/book-creature.war"
+fi

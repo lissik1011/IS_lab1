@@ -11,7 +11,7 @@
                 <h2>Лабораторная работа №1</h2>
                 <nav aria-label="Основное меню">
                     <h:link outcome="index" value="Существа"/>
-                    <h:link outcome="edit" value="Создать"/>
+                    <h:link outcome="create" value="Создать"/>
                     <h:link outcome="references" value="Города и кольца" styleClass="active"/>
                     <h:link outcome="special" value="Операции"/>
                 </nav>
@@ -72,7 +72,7 @@
                                 validatorMessage="Плотность: проверьте допустимое значение"/>
                         </label>
                         <label>
-                            Основан (например 2026-11-02T12:00+03:00[Europe/Moscow])
+                            Основан (ГГГГ-ММ-ДД, например 2026-12-31)
                             <h:inputText
                                 value="#{editorView.establishmentDate}"
                                 label="Дата основания"

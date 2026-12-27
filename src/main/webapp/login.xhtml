@@ -29,13 +29,12 @@
                 </label>
                 <div class="actions">
                     <h:commandButton value="Войти" action="#{loginView.login}"/>
-                    <h:commandButton
-                        value="Зарегистрироваться"
-                        action="#{loginView.register}"
-                        styleClass="secondary"/>
+                    <h:commandButton value="Зарегистрироваться" action="#{loginView.register}"
+                                     styleClass="secondary"/>
                 </div>
             </h:form>
-            <p class="hint">Логин: латинские буквы, цифры и подчёркивание. Пароль: не менее 8 символов.</p>
+            <p class="hint">Для регистрации укажите логин из 3–32 латинских букв, цифр или
+                подчёркиваний и пароль из 8–128 символов.</p>
         </main>
     </h:body>
 </html>

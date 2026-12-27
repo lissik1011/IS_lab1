@@ -64,6 +64,13 @@ public class BookCreature implements java.io.Serializable {
             throw new IllegalArgumentException("Защита должна быть больше нуля");
     }
 
+    @Version
+    private long revision;
+
+    public long getRevision() {
+        return revision;
+    }
+
     public Integer getId() {
         return id;
     }

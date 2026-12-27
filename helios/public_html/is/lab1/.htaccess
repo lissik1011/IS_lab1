@@ -1,0 +1,3 @@
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule ^book-creature(?:/.*)?$ bridge.php [L,QSA]

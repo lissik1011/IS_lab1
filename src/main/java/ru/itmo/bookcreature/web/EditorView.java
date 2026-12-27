@@ -5,6 +5,8 @@ import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.*;
 import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import ru.itmo.bookcreature.domain.*;
 import ru.itmo.bookcreature.service.BookCreatureService;
 
@@ -13,7 +15,7 @@ import ru.itmo.bookcreature.service.BookCreatureService;
 public class EditorView implements Serializable {
     @Inject
     private BookCreatureService service;
-    private Integer id;
+    private Integer id, loadedId;
     private Long cityId, ringId, coordinateId;
     private BookCreature item = new BookCreature();
     private MagicCity city = new MagicCity();
@@ -23,18 +25,35 @@ public class EditorView implements Serializable {
     private Long population;
 
     public void load() {
-        if (id != null) {
-            item = service.get(id);
-            if (item == null) {
-                item = new BookCreature();
-                error("Объект не найден");
-            } else {
-                y = item.getY();
-                attack = item.getAttackLevel();
-                cityId = item.getCreatureLocation() == null ? null : item.getCreatureLocation().getId();
-                ringId = item.getRing() == null ? null : item.getRing().getId();
-            }
+        loadedId = id;
+        refresh();
+        if (item.getId() != null) {
+            y = item.getY();
+            attack = item.getAttackLevel();
+            cityId = item.getCreatureLocation().getId();
+            ringId = item.getRing().getId();
         }
+    }
+
+    public void refresh() {
+        if (loadedId == null)
+            return;
+        BookCreature current = service.get(loadedId);
+        item = current == null ? new BookCreature() : current;
+        if (current == null)
+            error("Объект не найден");
+    }
+
+    public String loadForEdit() {
+        if (id == null)
+            return "create?faces-redirect=true";
+        load();
+        return null;
+    }
+
+    public boolean isEditable() {
+        return item.getId() != null || "/create.xhtml".equals(
+            FacesContext.getCurrentInstance().getViewRoot().getViewId());
     }
 
     public String save() {
@@ -46,7 +65,13 @@ public class EditorView implements Serializable {
             if (y != null)
                 item.setY(y);
             item.setAttackLevel(attack);
-            service.save(item, cityId, ringId, coordinateId);
+            BookCreature saved = service.save(item, cityId, ringId, coordinateId);
+            if (item.getId() != null && !item.getId().equals(saved.getId())) {
+                FacesContext context = FacesContext.getCurrentInstance();
+                context.addMessage(null, new FacesMessage(
+                    "Исходное существо удалено. Создано новое, ID " + saved.getId()));
+                context.getExternalContext().getFlash().setKeepMessages(true);
+            }
             return "index?faces-redirect=true";
         } catch (RuntimeException e) {
             error(readable(e));
@@ -56,7 +81,7 @@ public class EditorView implements Serializable {
 
     public String remove() {
         try {
-            service.delete(id);
+            service.delete(item.getId());
             return "index?faces-redirect=true";
         } catch (RuntimeException e) {
             error("Удаление не выполнено: объект или его связи изменились. " + e.getMessage());
@@ -71,7 +96,9 @@ public class EditorView implements Serializable {
             city.setArea(area);
             city.setPopulation(population);
             city.setEstablishmentDate(
-                establishmentDate.isBlank() ? null : java.time.ZonedDateTime.parse(establishmentDate));
+                establishmentDate == null || establishmentDate.isBlank()
+                    ? null
+                    : LocalDate.parse(establishmentDate.trim()).atStartOfDay(ZoneId.of("Europe/Moscow")));
             service.addCity(city);
             city = new MagicCity();
             area = null;
@@ -157,7 +184,8 @@ public class EditorView implements Serializable {
             .log(java.util.logging.Level.WARNING, "Ошибка ввода или сохранения", error);
         for (Throwable e = error; e != null; e = e.getCause()) {
             if (e instanceof java.time.format.DateTimeParseException)
-                return "Дата основания: используйте формат 2026-11-02T12:00+03:00[Europe/Moscow]";
+                return "Дата основания: введите существующую дату в формате ГГГГ-ММ-ДД, "
+                    + "например 2026-12-31";
             if (e instanceof IllegalArgumentException)
                 return e.getMessage();
         }

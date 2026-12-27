@@ -484,7 +484,7 @@ dialog::backdrop {
     }
 }
 
-.panel > .card + .card {
+.page-details .card + .card {
     margin-top: 20px;
 }
 

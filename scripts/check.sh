@@ -10,7 +10,7 @@ with urlopen(url, timeout=15) as response:
     page = response.read().decode('utf-8')
     if (
         response.status != 200
-        or 'Вход и регистрация' not in page
+        or 'Войти' not in page or 'Зарегистрироваться' not in page
         or 'jakarta.faces.ViewState' not in page
     ):
         raise SystemExit('Страница входа не прошла проверку JSF')

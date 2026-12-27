@@ -21,6 +21,7 @@ ALTER SEQUENCE book_creature_id_seq AS integer;
 ALTER TABLE book_creature DROP CONSTRAINT IF EXISTS book_creature_id_positive;
 ALTER TABLE book_creature ADD CONSTRAINT book_creature_id_positive CHECK (id > 0);
 ALTER TABLE book_creature ADD COLUMN IF NOT EXISTS coordinates_id bigint;
+ALTER TABLE book_creature ADD COLUMN IF NOT EXISTS revision bigint NOT NULL DEFAULT 0;
 
 DO $$
 BEGIN

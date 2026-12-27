@@ -1,0 +1,9 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core">
+    <span id="updateStatus" role="status"></span>
+    <h:outputScript library="js" name="updates.js"/>
+    <f:websocket channel="creatures" onopen="refreshCreatures" onmessage="refreshCreatures"
+                 onerror="updatesClosed" onclose="updatesClosed"/>
+</ui:composition>

@@ -1,6 +1,7 @@
 package ru.itmo.bookcreature.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -13,6 +14,8 @@ import ru.itmo.bookcreature.repository.BookCreatureRepository;
 public class BookCreatureService {
     @Inject
     private BookCreatureRepository repository;
+    @Inject
+    private Event<CreatureChange> changes;
     @PersistenceContext(unitName = "bookCreaturePU")
     private EntityManager em;
 
@@ -30,38 +33,21 @@ public class BookCreatureService {
 
     @Transactional
     public void create(BookCreature item) {
-        save(item, item.getCreatureLocation() == null ? null : item.getCreatureLocation().getId(),
+        update(item);
+    }
+
+    @Transactional
+    public BookCreature update(BookCreature item) {
+        return save(item, item.getCreatureLocation() == null ? null : item.getCreatureLocation().getId(),
             item.getRing() == null ? null : item.getRing().getId(),
             item.getCoordinates() == null ? null : item.getCoordinates().getId());
     }
 
     @Transactional
-    public BookCreature update(BookCreature item) {
-        create(item);
-        return item;
-    }
-
-    @Transactional
     public void delete(int id) {
         lockResidents();
-        BookCreature item = repository.find(id);
-        if (item == null)
-            throw new IllegalArgumentException("Объект не найден: " + id);
-        Long cityId = item.getCreatureLocation() == null ? null : item.getCreatureLocation().getId();
-        Long ringId = item.getRing() == null ? null : item.getRing().getId();
-        Long coordinateId = item.getCoordinates() == null ? null : item.getCoordinates().getId();
-        em.createNativeQuery("delete from book_creature where id=?1").setParameter(1, id).executeUpdate();
-        if (cityId != null)
-            em.createNativeQuery("delete from magic_city where id=?1")
-                .setParameter(1, cityId)
-                .executeUpdate();
-        if (ringId != null)
-            em.createNativeQuery("delete from ring where id=?1").setParameter(1, ringId).executeUpdate();
-        if (coordinateId != null)
-            em.createNativeQuery("delete from coordinates where id=?1")
-                .setParameter(1, coordinateId)
-                .executeUpdate();
-        em.clear();
+        repository.delete(id);
+        changes.fire(CreatureChange.CHANGED);
     }
 
     @Transactional
@@ -110,6 +96,7 @@ public class BookCreatureService {
                            .getResultList();
         em.createNativeQuery("select remove_hobbit_rings()").getSingleResult();
         em.clear();
+        changes.fire(CreatureChange.CHANGED);
         return affected;
     }
 
@@ -124,6 +111,7 @@ public class BookCreatureService {
                 .getResultList();
         em.createNativeQuery("select destroy_elf_cities()").getSingleResult();
         em.clear();
+        changes.fire(CreatureChange.CHANGED);
         return affected;
     }
 
@@ -161,32 +149,30 @@ public class BookCreatureService {
     }
 
     @Transactional
-    public void save(BookCreature item, Long cityId, Long ringId, Long coordinateId) {
+    public BookCreature save(BookCreature item, Long cityId, Long ringId, Long coordinateId) {
         lockResidents();
         BookCreature stored = item.getId() == null ? null : em.find(BookCreature.class, item.getId());
-        if (item.getId() != null && stored == null)
-            throw new IllegalArgumentException("Существо уже удалено другим пользователем");
+        if (stored != null && stored.getRevision() != item.getRevision())
+            throw new IllegalArgumentException("Существо изменилось в другом окне. Откройте свежую карточку.");
         if (cityId == null)
             throw new IllegalArgumentException("Город: выберите город");
         if (ringId == null)
             throw new IllegalArgumentException("Кольцо: выберите кольцо");
-        MagicCity city = cityId == null ? null : em.find(MagicCity.class, cityId);
-        Ring ring = ringId == null ? null : em.find(Ring.class, ringId);
-        if (cityId != null && city == null)
+        MagicCity city = em.find(MagicCity.class, cityId);
+        Ring ring = em.find(Ring.class, ringId);
+        if (city == null)
             throw new IllegalArgumentException("Город: выбранный город больше не существует");
-        if (ringId != null && ring == null)
+        if (ring == null)
             throw new IllegalArgumentException("Кольцо: выбранное кольцо больше не существует");
-        if (city != null) {
-            long occupied =
-                em.createQuery(
-                      "select count(b) from BookCreature b where b.creatureLocation.id=:city and b.id<>:id",
-                      Long.class)
-                    .setParameter("city", cityId)
-                    .setParameter("id", item.getId() == null ? -1 : item.getId())
-                    .getSingleResult();
-            if (occupied >= city.getPopulation())
-                throw new IllegalArgumentException("Город: свободных мест нет, выберите другой город");
-        }
+        long occupied =
+            em.createQuery(
+                  "select count(b) from BookCreature b where b.creatureLocation.id=:city and b.id<>:id",
+                  Long.class)
+                .setParameter("city", cityId)
+                .setParameter("id", item.getId() == null ? -1 : item.getId())
+                .getSingleResult();
+        if (occupied >= city.getPopulation())
+            throw new IllegalArgumentException("Город: свободных мест нет, выберите другой город");
         Coordinates coordinates;
         if (coordinateId != null) {
             coordinates = em.find(Coordinates.class, coordinateId);
@@ -208,14 +194,20 @@ public class BookCreatureService {
             } else
                 coordinates = matches.get(0);
         }
-        item.setCoordinates(coordinates);
-        item.setCreatureLocation(city);
-        item.setRing(ring);
-        item.validate();
+        BookCreature target = stored == null ? new BookCreature() : stored;
+        target.setName(item.getName());
+        target.setAge(item.getAge());
+        target.setAttackLevel(item.getAttackLevel());
+        target.setDefenseLevel(item.getDefenseLevel());
+        target.setCreatureType(item.getCreatureType());
+        target.setCoordinates(coordinates);
+        target.setCreatureLocation(city);
+        target.setRing(ring);
+        target.validate();
         if (stored == null)
-            em.persist(item);
-        else
-            em.merge(item);
+            em.persist(target);
+        changes.fire(CreatureChange.CHANGED);
+        return target;
     }
 
     public List<BookCreature> filtered(int page, String field, String value, String sort, boolean desc) {

@@ -5,3 +5,6 @@ data/*.jar
 *.log
 RUN.md
 LOCAL_HELIOS_START.md
+*.zip
+
+/helios/2 year/

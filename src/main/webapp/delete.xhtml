@@ -2,7 +2,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
     <f:metadata>
-        <f:viewParam name="id" value="#{editorView.id}"/>
+        <f:viewParam name="id" value="#{editorView.id}" required="#{not facesContext.postback}"
+                     requiredMessage="Укажите ID существа" converterMessage="ID: введите целое число"/>
         <f:viewAction action="#{editorView.load}" onPostback="false"/>
     </f:metadata>
     <h:head>
@@ -15,7 +16,7 @@
                 <h2>Лабораторная работа №1</h2>
                 <nav aria-label="Основное меню">
                     <h:link outcome="index" value="Существа"/>
-                    <h:link outcome="edit" value="Создать"/>
+                    <h:link outcome="create" value="Создать"/>
                     <h:link outcome="references" value="Города и кольца"/>
                     <h:link outcome="special" value="Операции"/>
                 </nav>
@@ -32,13 +33,14 @@
         <main class="panel">
             <h:messages styleClass="errors"/>
             <h2>Удаление</h2>
-            <p>Удалить существо #{editorView.item.name} (ID #{editorView.id})?</p>
+            <p>Удалить существо #{editorView.item.name} (ID #{editorView.item.id})?</p>
             <p>
-                Будут удалены координаты, город и кольцо существа, а также другие существа, связанные с ними.
+                Будет удалено только выбранное существо.
             </p>
             <div class="actions">
                 <h:form>
                     <h:commandButton
+                        rendered="#{not empty editorView.item.id}"
                         value="Подтвердить удаление"
                         action="#{editorView.remove}"
                         styleClass="danger"/>
